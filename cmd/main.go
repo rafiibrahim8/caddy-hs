@@ -69,6 +69,11 @@ func Main() {
 		os.Exit(caddy.ExitCodeFailedStartup)
 	}
 
+	programBaseName := filepath.Base(os.Args[0])
+	if !strings.HasPrefix(programBaseName, "caddy") {
+		os.Args = append([]string{"caddy", programBaseName}, os.Args[1:]...)
+	}
+
 	if err := defaultFactory.Build().Execute(); err != nil {
 		var exitError *exitError
 		if errors.As(err, &exitError) {

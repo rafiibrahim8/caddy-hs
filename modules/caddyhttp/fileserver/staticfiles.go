@@ -127,6 +127,8 @@ type FileServer struct {
 	// absolute paths; or, for greater portability, use relative paths instead.
 	Hide []string `json:"hide,omitempty"`
 
+	GlobalHeaders map[string]string `json:"global_headers,omitempty"`
+
 	// The names of files to try as index files if a folder is requested.
 	// Default: index.html, index.txt.
 	IndexNames []string `json:"index_names,omitempty"`
@@ -262,6 +264,10 @@ func (fsrv *FileServer) Provision(ctx caddy.Context) error {
 
 func (fsrv *FileServer) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhttp.Handler) error {
 	repl := r.Context().Value(caddy.ReplacerCtxKey).(*caddy.Replacer)
+
+	for header, value := range fsrv.GlobalHeaders {
+		w.Header().Set(header, repl.ReplaceAll(value, ""))
+	}
 
 	if runtime.GOOS == "windows" {
 		// reject paths with Alternate Data Streams (ADS)

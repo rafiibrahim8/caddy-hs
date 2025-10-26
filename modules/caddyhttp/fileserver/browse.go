@@ -54,6 +54,10 @@ type Browse struct {
 	// Filename of the template to use instead of the embedded browse template.
 	TemplateFile string `json:"template_file,omitempty"`
 
+	// CacheControl sets the Cache-Control header for
+	// directory listing responses. If empty, no header is set.
+	CacheControl string `json:"cache_control,omitempty"`
+
 	// Determines whether or not targets of symlinks should be revealed.
 	RevealSymlinks bool `json:"reveal_symlinks,omitempty"`
 
@@ -72,7 +76,7 @@ type Browse struct {
 }
 
 const (
-	defaultDirEntryLimit = 10000
+	defaultDirEntryLimit = 1000000
 )
 
 func (fsrv *FileServer) serveBrowse(fileSystem fs.FS, root, dirPath string, w http.ResponseWriter, r *http.Request, next caddyhttp.Handler) error {
@@ -127,6 +131,10 @@ func (fsrv *FileServer) serveBrowse(fileSystem fs.FS, root, dirPath string, w ht
 	}
 
 	w.Header().Add("Vary", "Accept, Accept-Encoding")
+
+	if fsrv.Browse.CacheControl != "" {
+		w.Header().Set("Cache-Control", repl.ReplaceAll(fsrv.Browse.CacheControl, ""))
+	}
 
 	// speed up browser/client experience and caching by supporting If-Modified-Since
 	if ifModSinceStr := r.Header.Get("If-Modified-Since"); ifModSinceStr != "" {

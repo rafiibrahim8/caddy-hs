@@ -412,9 +412,11 @@ func replaceLocalAdminServer(cfg *Config, ctx Context) error {
 
 	// if new admin endpoint is to be disabled, we're done
 	if cfg.Admin.Disabled {
-		Log().Named("admin").Warn("admin endpoint disabled")
+		Log().Named("admin").Debug("admin endpoint disabled")
 		return nil
 	}
+
+	Log().Named("admin").Info("admin endpoint enabled")
 
 	// extract a singular listener address
 	addr, err := parseAdminListenAddr(cfg.Admin.Listen, DefaultAdminListen)

@@ -142,6 +142,12 @@ type App struct {
 	// affect functionality.
 	Servers map[string]*Server `json:"servers,omitempty"`
 
+	// DisableTLSModule disables the built-in TLS module from starting
+	DisableTLSModule bool `json:"disable_tls_module,omitempty"`
+
+	// DisableAppRunningLog disable logs that indicate the app is running
+	DisableAppRunningLog bool `json:"disable_app_running_log,omitempty"`
+
 	// If set, metrics observations will be enabled.
 	// This setting is EXPERIMENTAL and subject to change.
 	Metrics *Metrics `json:"metrics,omitempty"`
@@ -174,11 +180,13 @@ func (app *App) Provision(ctx caddy.Context) error {
 	app.ctx = ctx
 
 	// provision TLS and events apps
-	tlsAppIface, err := ctx.App("tls")
-	if err != nil {
-		return fmt.Errorf("getting tls app: %v", err)
+	if !app.DisableTLSModule {
+		tlsAppIface, err := ctx.App("tls")
+		if err != nil {
+			return fmt.Errorf("getting tls app: %v", err)
+		}
+		app.tlsApp = tlsAppIface.(*caddytls.TLS)
 	}
-	app.tlsApp = tlsAppIface.(*caddytls.TLS)
 
 	eventsAppIface, err := ctx.App("events")
 	if err != nil {
@@ -189,12 +197,13 @@ func (app *App) Provision(ctx caddy.Context) error {
 
 	// this provisions the matchers for each route,
 	// and prepares auto HTTP->HTTPS redirects, and
-	// is required before we provision each server
-	err = app.automaticHTTPSPhase1(ctx, repl)
-	if err != nil {
-		return err
+	// is required before we provision each server))
+	if !app.DisableTLSModule {
+		err = app.automaticHTTPSPhase1(ctx, repl)
+		if err != nil {
+			return err
+		}
 	}
-
 	if app.Metrics != nil {
 		app.Metrics.init = sync.Once{}
 		app.Metrics.httpMetrics = &httpMetrics{}
@@ -642,10 +651,11 @@ func (app *App) Start() error {
 				}
 			}
 		}
-
-		srv.logger.Info("server running",
-			zap.String("name", srvName),
-			zap.Strings("protocols", srv.Protocols))
+		if !app.DisableAppRunningLog {
+			srv.logger.Info("server running",
+				zap.String("name", srvName),
+				zap.Strings("protocols", srv.Protocols))
+		}
 	}
 
 	// finish automatic HTTPS by finally beginning
