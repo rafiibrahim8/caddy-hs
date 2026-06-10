@@ -59,6 +59,51 @@
 
 <hr>
 
+## About this fork: `caddy-hs`
+
+> **Note:** This is a [fork of Caddy](https://github.com/rafiibrahim8/caddy-hs) by [Ibrahim Rafi](https://github.com/rafiibrahim8) that adds **`hs`**, a zero-config HTTP server for serving local files. Everything else about Caddy works as usual. The original Caddy README continues below this section.
+
+`hs` spins up a plain HTTP file server (no TLS, no admin API, HTTP/1.1 only) with directory browsing enabled — handy for quickly sharing files on a local network:
+
+```bash
+$ caddy hs                          # serve current directory on 0.0.0.0:1200
+$ caddy hs -p 8080 -r ~/Downloads   # custom port and root
+```
+
+When it starts, it prints the URLs it is reachable on for every local network interface.
+
+### Flags
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `-p`, `--port` | `1200` | Port to listen on |
+| `-r`, `--root` | current directory | Path to the root of the site |
+| `-a`, `--address` | `0.0.0.0` | Address to bind the listener to |
+| `--cors` | _(unset)_ | Value for the `Access-Control-Allow-Origin` header |
+| `--allow-se-index` | `false` | Allow search engine indexing (otherwise `X-Robots-Tag: noindex, nofollow` is sent) |
+| `--compress` | `false` | Enable Zstandard and Gzip compression |
+| `--precompressed` | _(unset)_ | Precompressed file extensions to serve (preference implied from flag order) |
+| `-f`, `--file-limit` | `1000000` | Max directory entries to read per listing |
+| `--disable-access-log` | `false` | Disable the access log |
+| `-v`, `--debug` | `false` | Enable verbose debug logs |
+
+### Run it as a standalone `hs` binary
+
+If the compiled binary's name does not start with `caddy`, its name is used as the subcommand. So you can rename (or symlink) the binary to `hs` and run it directly:
+
+```bash
+$ go build -o hs ./cmd/caddy/
+$ ./hs -p 8080
+```
+
+### Other changes in this fork
+
+- Directory listings send `Cache-Control: no-cache, must-revalidate` and omit the "Served with Caddy" footer.
+- The file server supports a `global_headers` option for setting response headers on every file response (used by `--cors` and the robots header).
+- The HTTP app supports `disable_tls_module` and `disable_app_running_log` JSON options, which `hs` uses to skip TLS provisioning and quiet startup logs.
+
+<hr>
+
 ### Menu
 
 - [Features](#features)

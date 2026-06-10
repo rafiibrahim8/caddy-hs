@@ -107,7 +107,7 @@ respond with a file listing.`,
 			cmd.Flags().StringP("port", "p", "1200", "Port to use")
 			cmd.Flags().StringP("root", "r", "", "The path to the root of the site")
 			cmd.Flags().StringP("address", "a", "0.0.0.0", "The address to which to bind the listener")
-			cmd.Flags().StringP("cors", "", "", "Enable directory browsing")
+			cmd.Flags().StringP("cors", "", "", "Value for the Access-Control-Allow-Origin header")
 			cmd.Flags().BoolP("allow-se-index", "", false, "Enable serving files for search engine indexing")
 			cmd.Flags().BoolP("disable-access-log", "", false, "Disable the access log")
 			cmd.Flags().BoolP("debug", "v", false, "Enable verbose debug logs")
